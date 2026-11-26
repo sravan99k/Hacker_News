@@ -1,5 +1,5 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
-import { getAuth, signInAnonymously, Auth, User } from 'firebase/auth';
+import { getAuth, signInAnonymously, onAuthStateChanged, Auth, User } from 'firebase/auth';
 import { getFirestore, Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -40,12 +40,41 @@ if (isFirebaseConfigured()) {
 export { app, auth, db };
 
 /**
- * Ensures anonymous authentication for the user to securely interact with Firestore
- * while respecting rules: users/{uid}/bookmarks/{storyId}
+ * Ensures anonymous authentication for the user to securely interact with Firestore.
+ * Waits for existing session to restore on browser refresh, or creates a new one.
  */
 export const ensureAuthenticatedUser = async (): Promise<User | null> => {
   if (!auth) return null;
+
+  // 1. If currentUser is already populated
   if (auth.currentUser) return auth.currentUser;
+
+  // 2. Wait for Firebase Auth to finish resolving existing session on page refresh
+  const resolvedUser = await new Promise<User | null>((resolve) => {
+    const unsubscribe = onAuthStateChanged(
+      auth!,
+      (user) => {
+        unsubscribe();
+        resolve(user);
+      },
+      (error) => {
+        console.error('Auth state resolution error:', error);
+        unsubscribe();
+        resolve(null);
+      }
+    );
+
+    // Safety timeout in case network blocks
+    setTimeout(() => {
+      resolve(null);
+    }, 2500);
+  });
+
+  if (resolvedUser) {
+    return resolvedUser;
+  }
+
+  // 3. If no existing session was restored, sign in anonymously
   try {
     const userCredential = await signInAnonymously(auth);
     return userCredential.user;
