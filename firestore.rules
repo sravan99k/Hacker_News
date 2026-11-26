@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only authenticated users can access their own data
+    // Matches path: users/{userId}/bookmarks/{storyId}
+    match /users/{userId}/bookmarks/{storyId} {
+      // Allow read and write only if the requesting user UID matches the document path UID
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Optional user profile or assessment root
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Explicitly disallow access to all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
