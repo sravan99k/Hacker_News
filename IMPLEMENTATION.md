@@ -12,11 +12,11 @@ The application is structured following modern Clean Architecture and separation
 - **State & Data Flow Layer (`src/hooks`)**:
   - `useHackerNews`: Uses TanStack Query (`useQuery`) to cache feed results by category (`top`, `new`, `best`) for 3 minutes, eliminating redundant network calls.
   - `useBookmarks`: Employs TanStack Query for bookmark fetching alongside optimistic mutations (`useMutation`) with cache rollback on error (`onMutate` -> `onError`).
-  - `ThemeContext`: Provides dark/light mode state synced directly with `localStorage` and `document.documentElement.classList`.
+  - `ThemeContext`: Provides dark/light mode state synced directly with CSS class variants and system preferences without using `localStorage`.
 
 - **Service Layer (`src/services`)**:
   - `hackerNewsService.ts`: Communicates with official Hacker News Firebase REST endpoints.
-  - `bookmarkService.ts`: Encapsulates Firestore read/write operations and provides a local persistence cache fallback.
+  - `bookmarkService.ts`: Pure Firestore read/write operations without `localStorage` or `sessionStorage`.
 
 ## 2. Hacker News API Integration
 
@@ -36,7 +36,7 @@ The application is structured following modern Clean Architecture and separation
   }
   ```
 - **Anonymous Auth**: `ensureAuthenticatedUser()` signs the browser session in anonymously if no active user session exists. This establishes a unique user UID while eliminating sign-up barriers.
-- **Offline / Pre-config Resilience**: `bookmarkService` synchronizes to `localStorage` concurrently so all features work reliably even when running in environments where Firebase environment variables haven't been populated yet.
+- **Persistence**: All bookmark mutations and queries go straight to Firebase Firestore.
 
 ## 4. Key Technical Decisions & Assumptions
 

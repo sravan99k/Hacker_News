@@ -2,7 +2,7 @@
 
 A modern, minimal, editorial-style Hacker News aggregator and reader built with React 18, TypeScript, Vite, Tailwind CSS, TanStack Query, and Firebase Firestore.
 
-Inspired by clean, high-craft product design (Linear, Vercel, Raycast), this application provides real-time access to top stories, instant search, relative timestamps, discussion links, responsive design, dark/light theme switching, and authenticated persistent bookmarks.
+Inspired by clean, high-craft product design (Linear, Vercel, Raycast), this application provides real-time access to top stories, instant search, relative timestamps, discussion links, responsive design, dark/light theme switching, and persistent bookmarks saved strictly in Firebase Firestore.
 
 ---
 
@@ -20,16 +20,16 @@ Inspired by clean, high-craft product design (Linear, Vercel, Raycast), this app
   - Dedicated empty state (`SearchX`) with clear-search prompt when no items match.
   - Zero unnecessary external API calls during search queries.
 
-- **Persistent Bookmarks (Firebase Firestore & Resilient Local Cache)**:
+- **Persistent Bookmarks (Pure Firebase Firestore)**:
   - Add and remove bookmarks instantly with optimistic UI updates.
   - Backed by Firebase Firestore utilizing individual user document paths (`users/{uid}/bookmarks/{storyId}`).
   - Employs Firebase Anonymous Authentication so users get unique secure persistence immediately without sign-up friction.
-  - Automatic fallback sync to local storage ensuring bookmarks remain completely functional offline or prior to configuring Firebase keys.
+  - 100% pure Firestore persistence: zero `localStorage` or `sessionStorage` used for data persistence.
   - Dedicated Bookmarks page (`/bookmarks`) with count indicators and local search filtering.
 
 - **Design & UX Polish**:
   - Minimalist typography hierarchy with subtle borders and neutral palettes.
-  - Light mode as default with instant one-click Dark Mode toggle (persisted in `localStorage`).
+  - Light mode with one-click Dark Mode toggle (respects system preferences).
   - Skeleton loading states for smooth perceived performance.
   - Error state with an interactive "Try Again" refresh button.
   - Fully responsive design accommodating desktop, tablet, and mobile displays.
@@ -67,7 +67,8 @@ src/
 │       ├── StoryList.tsx          # List rendering stories with skeleton & empty states
 │       └── StorySkeleton.tsx      # Pulse skeleton placeholder loader
 ├── context/
-│   └── ThemeContext.tsx           # Light/dark mode context provider
+│   ├── ThemeContext.tsx           # Light/dark mode context provider
+│   └── ToastContext.tsx           # Toast notification provider for bookmark actions
 ├── firebase/
 │   └── firebase.ts                # Firebase app, auth & firestore initialization
 ├── hooks/
@@ -78,7 +79,7 @@ src/
 │   ├── HomePage.tsx               # Primary news feed page
 │   └── NotFoundPage.tsx           # Clean 404 page with navigation fallback
 ├── services/
-│   ├── bookmarkService.ts         # Firestore CRUD and offline synchronization
+│   ├── bookmarkService.ts         # Direct Firestore CRUD operations
 │   └── hackerNewsService.ts       # Official Hacker News Firebase REST API service
 ├── types/
 │   └── story.ts                   # TypeScript interfaces (HNStory, BookmarkItem, etc.)
@@ -131,8 +132,6 @@ VITE_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
 VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
 VITE_FIREBASE_APP_ID=1:1234567890:web:...
 ```
-
-*(Note: The application includes an automatic local storage sync fallback, so you can test all bookmark and reading features out of the box even before adding your Firebase project credentials.)*
 
 ---
 

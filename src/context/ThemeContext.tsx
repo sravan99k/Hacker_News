@@ -10,13 +10,15 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Detect system preference or default to light; no localStorage / sessionStorage used
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('hn_theme');
-    return (saved as Theme) || 'light';
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'dark';
+    }
+    return 'light';
   });
 
   useEffect(() => {
-    localStorage.setItem('hn_theme', theme);
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
